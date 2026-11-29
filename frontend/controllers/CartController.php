@@ -176,13 +176,13 @@ class CartController extends \frontend\base\Controller
         }
         $order = new Order();
 
+        $transaction = Yii::$app->db->beginTransaction();
+        $order->load(Yii::$app->request->post());
         $order->total_price = $totalPrice;
         $order->status = Order::STATUS_DRAFT;
         $order->created_at = time();
         $order->created_by = currUserId();
-        $transaction = Yii::$app->db->beginTransaction();
-        if ($order->load(Yii::$app->request->post())
-            && $order->save()
+        if ($order->save()
             && $order->saveAddress(Yii::$app->request->post())
             && $order->saveOrderItems()) {
             $transaction->commit();
